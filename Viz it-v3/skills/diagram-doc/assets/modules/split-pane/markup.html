@@ -1,0 +1,50 @@
+<!-- Replace the placeholder nodes and details. Keep the structure and the ids. -->
+<div class="explorer" id="explorer">
+  <div class="pane pane-diagram">
+    <svg viewBox="0 0 420 300" role="img" aria-label="Replace with a description of the whole map: what the boxes are and how they connect.">
+      <defs>
+        <marker id="ex-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="mk" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <!-- connectors first -->
+      <line class="ln" x1="150" y1="75" x2="268" y2="75" marker-end="url(#ex-ah)"/>
+      <text class="m sm" x="209" y="68" text-anchor="middle">places</text>
+      <line class="ln" x1="335" y1="105" x2="335" y2="198" marker-end="url(#ex-ah)"/>
+      <text class="m sm" x="343" y="156">billed on</text>
+      <!-- nodes: the shape is the first child -->
+      <g class="node" data-node="customer" tabindex="0" role="button" aria-label="Customer">
+        <rect class="lo" x="20" y="50" width="130" height="50" rx="8"/>
+        <text x="85" y="80" text-anchor="middle" class="b">Customer</text>
+      </g>
+      <g class="node" data-node="order" tabindex="0" role="button" aria-label="Order">
+        <rect class="mid" x="270" y="50" width="130" height="50" rx="8"/>
+        <text x="335" y="80" text-anchor="middle" class="b">Order</text>
+      </g>
+      <g class="node" data-node="invoice" tabindex="0" role="button" aria-label="Invoice">
+        <rect class="hi" x="270" y="200" width="130" height="50" rx="8"/>
+        <text x="335" y="230" text-anchor="middle" class="b">Invoice</text>
+      </g>
+    </svg>
+    <ul class="legend">
+      <li><i class="sw lo"></i>Reference data</li>
+      <li><i class="sw mid"></i>Transactional</li>
+      <li><i class="sw hi"></i>Where the problem is</li>
+    </ul>
+  </div>
+
+  <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Resize panes" tabindex="0"></div>
+
+  <div class="pane pane-detail">
+    <section data-detail="customer">
+      <h2>Customer</h2>
+      <p>Replace with what this thing is, what it relates to, and what the reader should watch for.</p>
+    </section>
+    <section data-detail="order">
+      <h2>Order</h2>
+      <p>Replace with detail.</p>
+    </section>
+    <section data-detail="invoice">
+      <h2>Invoice</h2>
+      <p>Replace with detail.</p>
+    </section>
+  </div>
+</div>

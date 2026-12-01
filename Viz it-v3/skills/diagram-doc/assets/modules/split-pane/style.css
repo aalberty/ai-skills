@@ -1,0 +1,22 @@
+  /* ---------- module: split-pane ---------- */
+  body.wide main, body.wide .toolbar-in { max-width: 1400px; }
+  .explorer { display: grid; grid-template-columns: var(--pane-w, 45%) 8px minmax(0, 1fr); align-items: start; margin-top: 16px; }
+  .pane { min-width: 0; }
+  .pane-diagram { position: sticky; top: 4.5rem; max-height: calc(100vh - 6rem); overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 12px; }
+  .pane-diagram svg { display: block; width: 100%; height: auto; color: var(--ink); }
+  .pane-detail { padding-left: 16px; }
+  .pane-detail h2:first-child { margin-top: 0; }
+  .splitter { align-self: stretch; cursor: col-resize; position: relative; touch-action: none; }
+  .splitter::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: var(--line); }
+  .splitter:hover::after, .splitter:focus-visible::after, .splitter.drag::after { background: var(--ink); }
+  [data-detail] { display: none; }
+  [data-detail].on { display: block; }
+  svg .node { cursor: pointer; }
+  svg .node:focus { outline: none; }
+  svg .node:focus-visible > :first-child, svg .node.sel > :first-child { stroke: var(--ink); stroke-width: 3.2; }
+  @media (max-width: 800px) {
+    .explorer { grid-template-columns: 1fr; }
+    .splitter { display: none; }
+    .pane-diagram { position: static; max-height: none; }
+    .pane-detail { padding: 16px 0 0; }
+  }

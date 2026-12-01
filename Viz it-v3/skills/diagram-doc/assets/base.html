@@ -1,0 +1,373 @@
+<!doctype html>
+<!--
+  diagram-doc base template.
+  Placeholders: {{TITLE}}, {{SUBTITLE}}, and the CONTENT comment inside <main>.
+  Module markers: MODULE:css (inside the style block), MODULE:toolbar (in the toolbar),
+  MODULE:js (end of the script). Paste a module's file at its marker, or delete the marker.
+  Requires a browser with CSS light-dark() (all major browsers since 2024).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{TITLE}}</title>
+<script>
+  // Set the theme before first paint so there is no flash. Saved choice wins; otherwise follow the system.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('doc-theme'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') {
+      t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  })();
+</script>
+<style>
+  /* ---------- Tokens: each is light-dark(light value, dark value) ---------- */
+  :root {
+    color-scheme: light dark;
+    --bg:       light-dark(#fafaf8, #151513);
+    --panel:    light-dark(#ffffff, #1f1f1c);
+    --line:     light-dark(#d9d7d0, #34342f);
+    --ink:      light-dark(#1d1d1b, #ecebe6);
+    --muted:    light-dark(#6b6a65, #a09f98);
+    --quiet:    light-dark(#efeeea, #262622);
+    /* Emphasis tiers. Meaning is set per document in its legend; see references/style-guide.md */
+    --hi:       light-dark(#9e2a08, #ff6a3d);
+    --hi-soft:  light-dark(#fbe1d4, #3d2014);
+    --mid:      light-dark(#cf9d00, #f7dc6f);
+    --mid-soft: light-dark(#fdf0bf, #3a3210);
+    --lo:       light-dark(#0f766e, #2dd4bf);
+    --lo-soft:  light-dark(#d9f0ec, #12302c);
+    /* Search highlight: deliberately not one of the tiers */
+    --find:     light-dark(#f6d6e6, #4a2a3b);
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: ui-monospace, Consolas, "SF Mono", monospace;
+  }
+  :root[data-theme="light"] { color-scheme: light; }
+  :root[data-theme="dark"]  { color-scheme: dark; }
+
+  /* ---------- Page ---------- */
+  * { box-sizing: border-box; }
+  html { scroll-padding-top: 4.5rem; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 var(--sans); }
+  main { max-width: 960px; margin: 0 auto; padding: 28px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; line-height: 1.2; }
+  h2 { font-size: 1.15rem; margin: 40px 0 8px; }
+  h3 { font-size: 1rem; margin: 24px 0 6px; }
+  .sub { color: var(--muted); margin: 0 0 24px; font-size: .92rem; }
+  p, li { max-width: 72ch; }
+  ul, ol { padding-left: 1.2rem; }
+  a { color: inherit; text-decoration: underline; text-decoration-color: var(--lo); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 3px; }
+  code { font-family: var(--mono); font-size: .9em; background: var(--quiet); padding: 1px 5px; border-radius: 4px; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .toolbar-in { max-width: 960px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .search { display: flex; gap: 10px; align-items: center; flex: 1 1 320px; min-width: 0; }
+  .search input { flex: 1; min-width: 0; font: inherit; font-size: .9rem; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+  .qstatus { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .btn { font: inherit; font-size: .85rem; padding: 5px 12px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 6px; cursor: pointer; }
+  .btn:hover { border-color: var(--ink); }
+
+  /* ---------- Search highlights ---------- */
+  mark.hit { background: var(--find); color: inherit; border-radius: 2px; padding: 0 1px; }
+  mark.hit.cur { outline: 2px solid var(--ink); }
+  svg text.hit { paint-order: stroke; stroke: var(--find); stroke-width: 6px; stroke-linejoin: round; }
+  svg text.hit.cur { fill: var(--panel); stroke: var(--ink); }
+  .extra-hit { box-shadow: 0 0 0 3px var(--find); }
+  .extra-hit.cur { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+  /* ---------- Components ---------- */
+  .tag { display: inline-block; font-size: .78rem; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); }
+  .note { border-left: 4px solid var(--muted); background: var(--quiet); padding: 10px 14px; border-radius: 0 6px 6px 0; max-width: 78ch; margin: 16px 0; }
+  .note.hi  { border-color: var(--hi);  background: var(--hi-soft); }
+  .note.mid { border-color: var(--mid); background: var(--mid-soft); }
+  .note.lo  { border-color: var(--lo);  background: var(--lo-soft); }
+  .note > b:first-child { display: block; }   /* lead word: the non-color cue for the tier */
+  table { border-collapse: collapse; font-size: .92rem; max-width: 78ch; }
+  th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+
+  figure { margin: 16px 0 0; }
+  .fig { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 8px; }
+  .fig svg { display: block; width: 100%; min-width: 680px; height: auto; color: var(--ink); }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; max-width: 78ch; }
+
+  /* Legend: swatch border weight mirrors the stroke weight used in diagrams (hi heaviest) */
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 20px; list-style: none; padding: 0; margin: 10px 0 0; font-size: .88rem; }
+  .legend li { display: flex; align-items: center; gap: 8px; max-width: none; }
+  .sw { display: inline-block; width: 26px; height: 14px; border-radius: 3px; border: 1px solid var(--muted); background: var(--quiet); }
+  .sw.hi  { background: var(--hi-soft);  border: 3px solid var(--hi); }
+  .sw.mid { background: var(--mid-soft); border: 2px solid var(--mid); }
+  .sw.lo  { background: var(--lo-soft);  border: 1.25px solid var(--lo); }
+  .sw.quiet { border-style: dashed; }
+
+  /* ---------- SVG vocabulary (inherit color from the page; never hard-code fills) ---------- */
+  svg text { fill: currentColor; font-family: var(--sans); font-size: 12px; }
+  svg .m  { fill: var(--muted); }
+  svg .sm { font-size: 11px; }
+  svg .b  { font-weight: 600; }
+  svg text.t-hi { fill: var(--hi); font-weight: 600; }
+  svg text.t-lo { fill: var(--lo); font-weight: 600; }   /* no t-mid: gold is too light for text; use ink + .b */
+  svg .box   { fill: var(--panel);   stroke: currentColor; stroke-width: 1.2; }
+  svg .quiet { fill: var(--quiet);   stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 3; }
+  svg .hi    { fill: var(--hi-soft);  stroke: var(--hi);  stroke-width: 2.6; }
+  svg .mid   { fill: var(--mid-soft); stroke: var(--mid); stroke-width: 1.8; }
+  svg .lo    { fill: var(--lo-soft);  stroke: var(--lo);  stroke-width: 1.2; }
+  svg .dot     { fill: var(--panel); stroke: currentColor; stroke-width: 1.4; }
+  svg .dot-hi  { fill: var(--hi);  stroke: var(--hi); }
+  svg .dot-mid { fill: var(--mid); stroke: var(--mid); }
+  svg .dot-lo  { fill: var(--lo);  stroke: var(--lo); }
+  svg .ln     { stroke: currentColor; stroke-width: 1.3; fill: none; }
+  svg .ln-hi  { stroke: var(--hi);  stroke-width: 2.4; fill: none; }
+  svg .ln-mid { stroke: var(--mid); stroke-width: 1.8; fill: none; }
+  svg .ln-lo  { stroke: var(--lo);  stroke-width: 1.3; fill: none; }
+  svg .ln-dot { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; fill: none; }
+  svg .div    { stroke: var(--line); stroke-width: 1; }
+  svg .mk     { fill: currentColor; }
+  svg .mk-hi  { fill: var(--hi); }
+  svg .mk-mid { fill: var(--mid); }
+  svg .mk-lo  { fill: var(--lo); }
+
+  /* MODULE:css */
+
+  @media print {
+    :root, :root[data-theme] { color-scheme: light; }
+    .toolbar { display: none; }
+    .fig { overflow: visible; }
+    .fig svg { min-width: 0; }
+    figure, table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<div class="toolbar" role="search">
+  <div class="toolbar-in">
+    <div class="search">
+      <input type="search" id="q" placeholder="Search this page ( / to focus, Enter for next, Esc to clear )" aria-label="Search this page" autocomplete="off">
+      <span id="qstatus" class="qstatus" role="status" aria-live="polite"></span>
+    </div>
+    <!-- MODULE:toolbar -->
+    <button type="button" class="btn" id="theme-toggle" aria-label="Switch to dark theme">Dark</button>
+  </div>
+</div>
+
+<main id="doc">
+  <h1>{{TITLE}}</h1>
+  <p class="sub">{{SUBTITLE}}</p>
+
+  <!-- CONTENT -->
+
+</main>
+
+<script>
+/* ---------- Theme toggle ---------- */
+(function () {
+  var root = document.documentElement, btn = document.getElementById('theme-toggle');
+  function paint() {
+    var dark = root.getAttribute('data-theme') === 'dark';
+    btn.textContent = dark ? 'Light' : 'Dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  btn.addEventListener('click', function () {
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('doc-theme', next); } catch (e) {}
+    paint();
+  });
+  paint();
+})();
+
+/* ---------- Search ----------
+   WHAT COUNTS AS THE CORPUS
+   Searched:     every text node inside <main id="doc">: paragraphs, tables, code,
+                 figcaptions, and text inside SVG.
+   Not searched: script, style, textarea, the toolbar (it sits outside <main>),
+                 existing highlights, and anything inside [data-nosearch].
+   SVG text:     matched per <text> element and highlighted with a halo, because an
+                 HTML <mark> cannot render inside SVG.
+   Extra terms:  put data-search-extra="some words" on any element to make it findable by
+                 words that are not on screen (e.g. a figure whose parts the drawing
+                 doesn't label). A match outlines the whole element.
+   Collapsed:    <details> that contain a match open automatically, the rest close; the
+                 previous open/closed state returns when the search is cleared. Content
+                 hidden any other way (tabs, display:none) is not reached.
+   Limit:        matching is per text node, so a phrase split across inline elements
+                 (<b>foo</b>bar) will not match as one term.
+*/
+(function () {
+  var DEBOUNCE_MS = 250, MIN_CHARS = 2;
+  var root = document.getElementById('doc');
+  var input = document.getElementById('q');
+  var status = document.getElementById('qstatus');
+  var toolbar = document.querySelector('.toolbar');
+  var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var EXCLUDE = 'script,style,mark,textarea,[data-nosearch]';
+  var HIT_SEL = 'mark.hit, svg text.hit, .extra-hit';
+  var timer = null, saved = null, hits = [], cur = -1, summary = '';
+
+  function sections() { return [].slice.call(root.querySelectorAll('details')); }
+
+  function unmark() {
+    [].slice.call(root.querySelectorAll('mark.hit')).forEach(function (m) {
+      var p = m.parentNode;
+      p.replaceChild(document.createTextNode(m.textContent), m);
+      p.normalize();
+    });
+    [].slice.call(root.querySelectorAll('.hit, .extra-hit, .cur')).forEach(function (el) {
+      el.classList.remove('hit', 'extra-hit', 'cur');
+    });
+  }
+
+  // HTML text: wrap each match in <mark class="hit">. Returns the number of matches.
+  function markText(re) {
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+        var p = n.parentElement;
+        if (!p || p.closest(EXCLUDE) || p.closest('svg')) return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var nodes = [], count = 0;
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function (n) {
+      var text = n.nodeValue, last = 0, m, frag = null;
+      re.lastIndex = 0;
+      while ((m = re.exec(text))) {
+        if (!frag) frag = document.createDocumentFragment();
+        frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var mk = document.createElement('mark');
+        mk.className = 'hit';
+        mk.textContent = m[0];
+        frag.appendChild(mk);
+        last = m.index + m[0].length;
+        count++;
+      }
+      if (frag) {
+        frag.appendChild(document.createTextNode(text.slice(last)));
+        n.parentNode.replaceChild(frag, n);
+      }
+    });
+    return count;
+  }
+
+  // SVG text: add class "hit" to the <text> element. Returns the number of elements matched.
+  function markSvg(test) {
+    var n = 0;
+    [].slice.call(root.querySelectorAll('svg text')).forEach(function (t) {
+      if (t.closest('[data-nosearch]')) return;
+      if (test.test(t.textContent)) { t.classList.add('hit'); n++; }
+    });
+    return n;
+  }
+
+  // Elements carrying data-search-extra: add class "extra-hit". Returns the number matched.
+  function markExtra(test) {
+    var n = 0;
+    [].slice.call(root.querySelectorAll('[data-search-extra]')).forEach(function (el) {
+      if (el.closest('[data-nosearch]')) return;
+      if (test.test(el.getAttribute('data-search-extra'))) { el.classList.add('extra-hit'); n++; }
+    });
+    return n;
+  }
+
+  function restore() {
+    if (!saved) return;
+    sections().forEach(function (d, i) { d.open = saved[i]; });
+    saved = null;
+  }
+
+  function inView(el) {
+    var r = el.getBoundingClientRect();
+    var top = toolbar.getBoundingClientRect().bottom;
+    return r.height > 0 && r.bottom > top && r.top < window.innerHeight;
+  }
+
+  function openAncestors(el) {
+    var d = el.closest('details');
+    while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); }
+  }
+
+  function select(i, forceScroll) {
+    hits.forEach(function (h) { h.classList.remove('cur'); });
+    cur = i;
+    var h = hits[cur];
+    openAncestors(h);
+    // Modules that hide content (e.g. split-pane detail cards) listen for this and reveal the match.
+    h.dispatchEvent(new CustomEvent('doc-hit', { bubbles: true }));
+    h.classList.add('cur');
+    if (forceScroll || !inView(h)) h.scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
+    status.textContent = (cur + 1) + ' of ' + hits.length + summary;
+  }
+
+  function run() {
+    timer = null;
+    var term = input.value.trim();
+    unmark(); hits = []; cur = -1; summary = '';
+    if (term.length < MIN_CHARS) {
+      restore();
+      status.textContent = term ? 'Type at least ' + MIN_CHARS + ' characters' : '';
+      return;
+    }
+    if (!saved) saved = sections().map(function (d) { return d.open; });
+    var src = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    var total = markText(new RegExp(src, 'gi')) + markSvg(new RegExp(src, 'i')) + markExtra(new RegExp(src, 'i'));
+    var secs = 0;
+    sections().forEach(function (d) {
+      d.open = !!d.querySelector(HIT_SEL);
+      if (d.open) secs++;
+    });
+    hits = [].slice.call(root.querySelectorAll(HIT_SEL));
+    if (!hits.length) {
+      status.textContent = sections().length ? 'No matches (all sections collapsed)' : 'No matches';
+      return;
+    }
+    summary = (total === 1 ? ' match' : ' matches') + (secs ? ' in ' + secs + (secs === 1 ? ' section' : ' sections') : '');
+    // Start on the first match already on screen, else the first in the document.
+    var first = 0;
+    for (var i = 0; i < hits.length; i++) { if (inView(hits[i])) { first = i; break; } }
+    select(first, false);
+  }
+
+  function step(dir) {
+    if (!hits.length) return;
+    select((cur + dir + hits.length) % hits.length, true);
+  }
+
+  function clear() {
+    clearTimeout(timer); timer = null;
+    input.value = '';
+    unmark(); hits = []; cur = -1;
+    restore();
+    status.textContent = '';
+  }
+
+  input.addEventListener('input', function () {
+    clearTimeout(timer);
+    timer = setTimeout(run, DEBOUNCE_MS);
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      if (timer !== null) { clearTimeout(timer); run(); } else { step(e.shiftKey ? -1 : 1); }
+    } else if (e.key === 'Escape') {
+      clear(); input.blur();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.closest('input,textarea,select,[contenteditable]')) {
+      e.preventDefault(); input.focus(); input.select();
+    }
+  });
+})();
+
+/* MODULE:js */
+</script>
+</body>
+</html>
